@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدیریت وام</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/moment-jalaali@0.11.2/build/moment-jalaali.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Vazirmatn, sans-serif, Tahoma;
+        }
+
+        body {
+            font-family: Vazirmatn, sans-serif, Tahoma;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .close {
+            color: #aaa;
+            float: left;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .loans-list {
+            margin-top: 30px;
+        }
+
+        .loan-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+
+        .loan-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .loan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .loan-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .loan-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .loan-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .info-item {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .info-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .installments-list {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .installment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: white;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            border-right: 4px solid #667eea;
+        }
+
+        .installment-item.past {
+            background: #d4edda;
+            border-right-color: #28a745;
+        }
+
+        .installment-item.current {
+            background: #ffe5e5;
+            border-right-color: #dc3545;
+        }
+
+        .installment-item.future {
+            background: #e9ecef;
+            border-right-color: #6c757d;
+        }
+
+        .installment-edit {
+            width: 150px;
+            padding: 6px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .month-selector {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .month-selector h2 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .selector-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .month-summary {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+        }
+
+        .month-summary h3 {
+            margin-bottom: 15px;
+        }
+
+        .summary-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .total-amount {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .footer {
+            margin-top: 50px;
+            padding: 15px 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .footer-content {
+            color: #333;
+            font-size: 0.85em;
+            line-height: 1.5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .footer-heart {
+            color: #e74c3c;
+            font-size: 1em;
+            animation: heartbeat 1.5s ease-in-out infinite;
+            display: inline-block;
+            margin: 0 3px;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+        }
+
+        .footer-author {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .footer-cursor {
+            color: #764ba2;
+            font-weight: 600;
+        }
+
+        .footer-version {
+            font-size: 0.85em;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💰 مدیریت وام</h1>
+
+        <button class="btn" onclick="openAddLoanModal()">➕ افزودن وام جدید</button>
+
+        <div class="month-selector">
+            <h2>📅 مشاهده اقساط ماهانه</h2>
+            <div class="selector-controls">
+                <label>
+                    سال:
+                    <select id="yearSelect">
+                        <!-- Will be populated by JavaScript -->
+                    </select>
+                </label>
+                <label>
+                    ماه:
+                    <select id="monthSelect">
+                        <option value="1">فروردین</option>
+                        <option value="2">اردیبهشت</option>
+                        <option value="3">خرداد</option>
+                        <option value="4">تیر</option>
+                        <option value="5">مرداد</option>
+                        <option value="6">شهریور</option>
+                        <option value="7">مهر</option>
+                        <option value="8">آبان</option>
+                        <option value="9">آذر</option>
+                        <option value="10">دی</option>
+                        <option value="11">بهمن</option>
+                        <option value="12">اسفند</option>
+                    </select>
+                </label>
+                <button class="btn btn-success" onclick="showMonthSummary()">نمایش اقساط</button>
+            </div>
+            <div id="monthSummary" class="month-summary hidden"></div>
+        </div>
+
+        <div class="loans-list" id="loansList">
+            <!-- Loans will be displayed here -->
+        </div>
+
+        <div class="footer">
+            <div class="footer-content">
+                ساخته شده با <span class="footer-heart">❤️</span> توسط <span class="footer-author">محمدحسین محمودزاده</span> و البته <span class="footer-cursor">Cursor</span> <span class="footer-version">(نسخه 0.0.1)</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Loan Modal -->
+    <div id="loanModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeLoanModal()">&times;</span>
+            <h2 id="modalTitle">افزودن وام جدید</h2>
+            <form id="loanForm">
+                <div class="form-group">
+                    <label>نام بانک/شخص ارائه دهنده:</label>
+                    <input type="text" id="lenderName" required>
+                </div>
+                <div class="form-group">
+                    <label>تعداد اقساط:</label>
+                    <input type="number" id="installmentCount" min="1" required onchange="updateInstallmentsPreview()">
+                </div>
+                <div class="form-group">
+                    <label>مبلغ قسط (ریال):</label>
+                    <input type="text" id="defaultAmount" placeholder="مثال: 1,000,000" required oninput="formatAmountInput(this); updateInstallmentsPreview();">
+                </div>
+                <div class="form-group">
+                    <label>زمان شروع بازپرداخت:</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="number" id="startDay" placeholder="روز" min="1" max="31" required onchange="updateInstallmentsPreview()" oninput="updateInstallmentsPreview()">
+                        <select id="startMonth" required onchange="updateInstallmentsPreview()">
+                            <option value="1">فروردین</option>
+                            <option value="2">اردیبهشت</option>
+                            <option value="3">خرداد</option>
+                            <option value="4">تیر</option>
+                            <option value="5">مرداد</option>
+                            <option value="6">شهریور</option>
+                            <option value="7">مهر</option>
+                            <option value="8">آبان</option>
+                            <option value="9">آذر</option>
+                            <option value="10">دی</option>
+                            <option value="11">بهمن</option>
+                            <option value="12">اسفند</option>
+                        </select>
+                        <input type="number" id="startYear" placeholder="سال" min="1400" max="1500" required onchange="updateInstallmentsPreview()" oninput="updateInstallmentsPreview()">
+                    </div>
+                </div>
+                <div class="form-group" id="installmentsPreview" style="margin-top: 20px;">
+                    <label>پیش‌نمایش اقساط (قابل ویرایش):</label>
+                    <div id="installmentsList" style="max-height: 300px; overflow-y: auto; margin-top: 10px;">
+                        <!-- Installments will be generated here -->
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success">ذخیره</button>
+                <button type="button" class="btn btn-danger" onclick="closeLoanModal()">انصراف</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Persian month names
+        const persianMonths = [
+            '', 'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
+            'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'
+        ];
+
+        let loans = JSON.parse(localStorage.getItem('loans-1ab38570-ad70-4b6e-89e4-135a401b7f40') || '[]');
+        let editingLoanId = null;
+
+        // Helper function to clean date format (remove 'j' prefix)
+        function cleanDate(dateStr) {
+            if (!dateStr) return '';
+            // Remove 'j' from beginning if present
+            let cleaned = dateStr.startsWith('j') ? dateStr.substring(1) : dateStr;
+            // Also remove 'j' from each part (jYYYY/jMM/jDD -> YYYY/MM/DD)
+            return cleaned.split('/').map(part => {
+                return part.startsWith('j') ? part.substring(1) : part;
+            }).join('/');
+        }
+
+        // Helper function to format amount with thousand separators
+        function formatAmountInput(input) {
+            // Remove all non-digit characters
+            let value = input.value.replace(/[^0-9]/g, '');
+            
+            // Format with thousand separators
+            if (value) {
+                value = parseInt(value).toLocaleString('en-US');
+            }
+            
+            // Update the input value
+            input.value = value;
+        }
+
+        // Helper function to parse amount from formatted string
+        function parseAmount(amountStr) {
+            if (!amountStr) return 0;
+            // Remove thousand separators and parse
+            return parseInt(amountStr.toString().replace(/,/g, '')) || 0;
+        }
+
+        // Helper function to get installment status (past, current, future)
+        function getInstallmentStatus(installmentDate) {
+            const currentDate = getCurrentPersianDate();
+            if (!currentDate.year || !currentDate.month || !currentDate.day) {
+                return 'unknown';
+            }
+
+            // Parse installment date
+            const dateStr = cleanDate(installmentDate);
+            const parts = dateStr.split('/');
+            if (parts.length !== 3) return 'unknown';
+
+            const instYear = parseInt(parts[0]);
+            const instMonth = parseInt(parts[1]);
+            const instDay = parseInt(parts[2]);
+
+            // Compare with current date
+            if (instYear < currentDate.year) {
+                return 'past'; // Past year
+            } else if (instYear > currentDate.year) {
+                return 'future'; // Future year
+            } else {
+                // Same year, compare months
+                if (instMonth < currentDate.month) {
+                    return 'past'; // Past month
+                } else if (instMonth > currentDate.month) {
+                    return 'future'; // Future month
+                } else {
+                    // Same month, compare days
+                    if (instDay < currentDate.day) {
+                        return 'past'; // Past day
+                    } else if (instDay > currentDate.day) {
+                        return 'future'; // Future day
+                    } else {
+                        return 'current'; // Current day
+                    }
+                }
+            }
+        }
+
+        // Helper function to convert Gregorian to Persian (Jalali)
+        function gregorianToJalali(gy, gm, gd) {
+            var g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+            var jy = (gy <= 1600) ? 0 : 979;
+            var gy2 = (gy <= 1600) ? gy : gy - 1600;
+            var days = (365 * gy2) + (parseInt((gy2 + 3) / 4)) - (parseInt((gy2 + 99) / 100)) + 
+                       (parseInt((gy2 + 399) / 400)) - 80 + gd + g_d_m[gm - 1];
+            jy += 33 * parseInt(days / 12053);
+            days %= 12053;
+            jy += 4 * parseInt(days / 1461);
+            days %= 1461;
+            if (days > 365) {
+                jy += parseInt((days - 1) / 365);
+                days = (days - 1) % 365;
+            }
+            var jm = (days < 186) ? 1 + parseInt(days / 31) : 7 + parseInt((days - 186) / 30);
+            var jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
+            return [jy, jm, jd];
+        }
+
+        // Helper function to convert Jalali to Gregorian
+        function jalaliToGregorian(jy, jm, jd) {
+            var gy, gm, gd;
+            var days;
+            var jy1 = jy - 979;
+            var jm1 = jm - 1;
+            var jd1 = jd - 1;
+            var j_day_no = 365 * jy1 + parseInt(jy1 / 33) * 8 + parseInt((jy1 % 33 + 3) / 4);
+            if (jm1 < 7) {
+                j_day_no += jm1 * 31;
+            } else {
+                j_day_no += 186 + (jm1 - 7) * 30;
+            }
+            j_day_no += jd1;
+            var g_day_no = j_day_no + 79;
+            var gy1 = parseInt(g_day_no / 1461);
+            var gy2 = g_day_no % 1461;
+            if (gy2 >= 365) {
+                var leap = parseInt((gy2 - 1) / 365);
+                gy2 = (gy2 - 1) % 365;
+                if (leap == 4) {
+                    gy2 = 365;
+                    leap--;
+                }
+                gy = gy1 * 4 + leap + 1600;
+                gd = gy2 + 1;
+            } else {
+                gy = gy1 * 4 + 1600;
+                gd = gy2 + 1;
+            }
+            if (gd > 365 + (gy % 4 == 0 && gy % 100 != 0 || gy % 400 == 0 ? 1 : 0)) {
+                gd -= 365 + (gy % 4 == 0 && gy % 100 != 0 || gy % 400 == 0 ? 1 : 0);
+                gy++;
+            }
+            var g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+            if (gy % 4 == 0 && gy % 100 != 0 || gy % 400 == 0) {
+                for (var i = 1; i < 12; i++) {
+                    g_d_m[i]++;
+                }
+            }
+            for (gm = 0; gm < 12; gm++) {
+                var v = g_d_m[gm];
+                if (gd <= v) {
+                    break;
+                }
+            }
+            gd -= g_d_m[gm - 1];
+            return [gy, gm, gd];
+        }
+
+        // Helper function to get days in a Persian month
+        function getDaysInPersianMonth(year, month) {
+            if (month <= 6) {
+                return 31;
+            } else if (month <= 11) {
+                return 30;
+            } else {
+                // Esfand (month 12) - check if leap year
+                // Persian leap year: year % 33 is in [1, 5, 9, 13, 17, 22, 26, 30]
+                var remainder = year % 33;
+                if ([1, 5, 9, 13, 17, 22, 26, 30].indexOf(remainder) !== -1) {
+                    return 30;
+                } else {
+                    return 29;
+                }
+            }
+        }
+
+        // Helper function to add one month to a Persian date
+        // originalDay: the original day from the start date (to preserve it when possible)
+        function addMonthToPersianDate(year, month, day, originalDay) {
+            var newYear = year;
+            var newMonth = month + 1;
+            
+            // If month exceeds 12, move to next year
+            if (newMonth > 12) {
+                newMonth = 1;
+                newYear++;
+            }
+
+            // Get days in the new month
+            var daysInNewMonth = getDaysInPersianMonth(newYear, newMonth);
+            
+            // Try to use original day if provided, otherwise use current day
+            var preferredDay = originalDay !== undefined ? originalDay : day;
+            
+            // If preferred day is valid for the new month, use it
+            // Otherwise, use the current day if valid, or last day of month
+            var newDay;
+            if (preferredDay <= daysInNewMonth) {
+                newDay = preferredDay;
+            } else if (day <= daysInNewMonth) {
+                newDay = day;
+            } else {
+                newDay = daysInNewMonth;
+            }
+
+            return { year: newYear, month: newMonth, day: newDay };
+        }
+
+        // Helper function to get current Persian year and month
+        function getCurrentPersianDate() {
+            try {
+                // Get current Gregorian date
+                const now = new Date();
+                const gy = now.getFullYear();
+                const gm = now.getMonth() + 1; // JavaScript months are 0-indexed
+                const gd = now.getDate();
+                
+                // Convert to Jalali
+                const jalali = gregorianToJalali(gy, gm, gd);
+                const jy = jalali[0];
+                const jm = jalali[1];
+                const jd = jalali[2];
+                
+                // Validate
+                if (isNaN(jy) || jy < 1400 || jy > 1500) {
+                    return { year: null, month: null, day: null };
+                }
+                if (isNaN(jm) || jm < 1 || jm > 12) {
+                    return { year: null, month: null, day: null };
+                }
+                if (isNaN(jd) || jd < 1 || jd > 31) {
+                    return { year: null, month: null, day: null };
+                }
+                
+                return { year: jy, month: jm, day: jd };
+            } catch (error) {
+                return { year: null, month: null, day: null };
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // First populate year select
+            populateYearSelect();
+            
+            // Use requestAnimationFrame to ensure DOM is fully ready
+            requestAnimationFrame(function() {
+                // Set current date
+                setCurrentPersianDate();
+                
+                // Display loans
+                displayLoans();
+                
+                // Show current month summary by default
+                requestAnimationFrame(function() {
+                    showMonthSummary();
+                });
+            });
+        });
+
+        function populateYearSelect() {
+            const yearSelect = document.getElementById('yearSelect');
+            if (!yearSelect) return;
+            
+            // Populate year options
+            for (let i = 1400; i <= 1450; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = i;
+                yearSelect.appendChild(option);
+            }
+        }
+
+        function setCurrentPersianDate() {
+            const { year, month } = getCurrentPersianDate();
+            
+            if (!year || !month) {
+                return;
+            }
+            
+            // Set year
+            const yearSelect = document.getElementById('yearSelect');
+            if (yearSelect && year >= 1400 && year <= 1450) {
+                yearSelect.value = year.toString();
+            }
+            
+            // Set month
+            const monthSelect = document.getElementById('monthSelect');
+            if (monthSelect && month >= 1 && month <= 12) {
+                monthSelect.value = month.toString();
+            }
+        }
+
+        function openAddLoanModal() {
+            editingLoanId = null;
+            document.getElementById('modalTitle').textContent = 'افزودن وام جدید';
+            document.getElementById('loanForm').reset();
+            document.getElementById('installmentsList').innerHTML = '';
+            document.getElementById('loanModal').style.display = 'block';
+        }
+
+        function closeLoanModal() {
+            document.getElementById('loanModal').style.display = 'none';
+        }
+
+        function openEditLoanModal(loanId) {
+            editingLoanId = loanId;
+            const loan = loans.find(l => l.id === loanId);
+            if (!loan) return;
+
+            document.getElementById('modalTitle').textContent = 'ویرایش وام';
+            document.getElementById('lenderName').value = loan.lenderName;
+            document.getElementById('installmentCount').value = loan.installments.length;
+            const defaultAmount = loan.installments[0]?.amount || 0;
+            document.getElementById('defaultAmount').value = defaultAmount.toLocaleString('en-US');
+
+            // Set start date - handle dates with or without 'j' prefix
+            let startDateStr = loan.startDate;
+            if (startDateStr && startDateStr.startsWith('j')) {
+                startDateStr = startDateStr.substring(1);
+            }
+            const startDate = moment(startDateStr, 'jYYYY/jMM/jDD');
+            document.getElementById('startDay').value = startDate.format('jD');
+            document.getElementById('startMonth').value = startDate.format('jM');
+            document.getElementById('startYear').value = startDate.format('jYYYY');
+
+            // Load installments
+            updateInstallmentsPreview();
+            setTimeout(() => {
+                loan.installments.forEach((inst, idx) => {
+                    const input = document.getElementById(`installment_${idx}`);
+                    if (input) {
+                        input.value = (inst.amount || 0).toLocaleString('en-US');
+                        const dateElement = document.getElementById(`installment_date_${idx}`);
+                        if (dateElement) {
+                            dateElement.textContent = cleanDate(inst.date);
+                        }
+                    }
+                });
+            }, 100);
+
+            document.getElementById('loanModal').style.display = 'block';
+        }
+
+        function updateInstallmentsPreview() {
+            const count = parseInt(document.getElementById('installmentCount').value) || 0;
+            const defaultAmountStr = document.getElementById('defaultAmount').value || '0';
+            const defaultAmount = parseAmount(defaultAmountStr);
+            const day = document.getElementById('startDay').value;
+            const month = document.getElementById('startMonth').value;
+            const year = document.getElementById('startYear').value;
+
+            const installmentsList = document.getElementById('installmentsList');
+            installmentsList.innerHTML = '';
+
+            if (count === 0) return;
+
+            // Check if all date fields are filled
+            const hasCompleteDate = day && month && year && 
+                                   parseInt(day) > 0 && 
+                                   parseInt(month) > 0 && 
+                                   parseInt(year) >= 1400;
+
+            let currentDate = null;
+            let originalDay = null;
+            if (hasCompleteDate) {
+                const dayNum = parseInt(day);
+                const monthNum = parseInt(month);
+                const yearNum = parseInt(year);
+                
+                // Validate date
+                const daysInMonth = getDaysInPersianMonth(yearNum, monthNum);
+                if (dayNum > 0 && dayNum <= daysInMonth && monthNum >= 1 && monthNum <= 12 && yearNum >= 1400) {
+                    currentDate = { year: yearNum, month: monthNum, day: dayNum };
+                    originalDay = dayNum; // Store original day
+                }
+            }
+
+            for (let i = 0; i < count; i++) {
+                let formattedDate = '-';
+                if (currentDate) {
+                    // Format date
+                    formattedDate = currentDate.year + '/' + 
+                                   String(currentDate.month).padStart(2, '0') + '/' + 
+                                   String(currentDate.day).padStart(2, '0');
+                    
+                    // Move to next month for next iteration, preserving original day
+                    currentDate = addMonthToPersianDate(currentDate.year, currentDate.month, currentDate.day, originalDay);
+                }
+                
+                const installmentDiv = document.createElement('div');
+                installmentDiv.className = 'installment-item';
+                installmentDiv.innerHTML = `
+                    <div>
+                        <span id="installment_date_${i}">${formattedDate}</span>
+                        <span style="margin-right: 10px; color: #666;">قسط ${i + 1}</span>
+                    </div>
+                    <input type="text" 
+                           id="installment_${i}" 
+                           class="installment-edit" 
+                           value="${defaultAmount.toLocaleString('en-US')}" 
+                           placeholder="مبلغ قسط"
+                           oninput="formatAmountInput(this)"
+                           required>
+                `;
+                installmentsList.appendChild(installmentDiv);
+            }
+        }
+
+        document.getElementById('loanForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const lenderName = document.getElementById('lenderName').value;
+            const installmentCount = parseInt(document.getElementById('installmentCount').value);
+            const day = parseInt(document.getElementById('startDay').value);
+            const month = parseInt(document.getElementById('startMonth').value);
+            const year = parseInt(document.getElementById('startYear').value);
+
+            const installments = [];
+            let currentDate = { year: year, month: month, day: day };
+            const originalDay = day; // Store original day to preserve it
+
+            for (let i = 0; i < installmentCount; i++) {
+                const amountInput = document.getElementById(`installment_${i}`);
+                if (!amountInput) break;
+
+                // Parse amount with thousand separators
+                const amount = parseAmount(amountInput.value);
+
+                // Format date
+                let formattedDate = currentDate.year + '/' + 
+                                      String(currentDate.month).padStart(2, '0') + '/' + 
+                                      String(currentDate.day).padStart(2, '0');
+                
+                installments.push({
+                    amount: amount,
+                    date: formattedDate
+                });
+                
+                // Move to next month, preserving original day
+                currentDate = addMonthToPersianDate(currentDate.year, currentDate.month, currentDate.day, originalDay);
+            }
+
+            if (editingLoanId) {
+                // Update existing loan
+                const index = loans.findIndex(l => l.id === editingLoanId);
+                if (index !== -1) {
+                    loans[index] = {
+                        ...loans[index],
+                        lenderName,
+                        installments,
+                        startDate: `${year}/${month}/${day}`
+                    };
+                }
+            } else {
+                // Add new loan
+                loans.push({
+                    id: Date.now(),
+                    lenderName,
+                    installments,
+                    startDate: `${year}/${month}/${day}`
+                });
+            }
+
+            localStorage.setItem('loans-1ab38570-ad70-4b6e-89e4-135a401b7f40', JSON.stringify(loans));
+            displayLoans();
+            closeLoanModal();
+        });
+
+        function deleteLoan(loanId) {
+            if (confirm('آیا از حذف این وام مطمئن هستید؟')) {
+                loans = loans.filter(l => l.id !== loanId);
+                localStorage.setItem('loans-1ab38570-ad70-4b6e-89e4-135a401b7f40', JSON.stringify(loans));
+                displayLoans();
+            }
+        }
+
+        function displayLoans() {
+            // Reload loans from localStorage to ensure we have latest data
+            loans = JSON.parse(localStorage.getItem('loans-1ab38570-ad70-4b6e-89e4-135a401b7f40') || '[]');
+            
+            const loansList = document.getElementById('loansList');
+            loansList.innerHTML = '';
+
+            if (loans.length === 0) {
+                loansList.innerHTML = '<p style="text-align: center; padding: 40px; color: #666;">هنوز وامی ثبت نشده است.</p>';
+                return;
+            }
+
+            // Sort loans by start date (newest to oldest)
+            const sortedLoans = [...loans].sort((a, b) => {
+                let dateA = cleanDate(a.startDate);
+                let dateB = cleanDate(b.startDate);
+                
+                // Parse dates for comparison
+                const partsA = dateA.split('/');
+                const partsB = dateB.split('/');
+                
+                if (partsA.length !== 3 || partsB.length !== 3) return 0;
+                
+                const yearA = parseInt(partsA[0]);
+                const monthA = parseInt(partsA[1]);
+                const dayA = parseInt(partsA[2]);
+                
+                const yearB = parseInt(partsB[0]);
+                const monthB = parseInt(partsB[1]);
+                const dayB = parseInt(partsB[2]);
+                
+                // Compare: newest first
+                if (yearB !== yearA) return yearB - yearA;
+                if (monthB !== monthA) return monthB - monthA;
+                return dayB - dayA;
+            });
+
+            sortedLoans.forEach((loan, loanIndex) => {
+                const totalAmount = loan.installments.reduce((sum, inst) => sum + inst.amount, 0);
+                
+                // Calculate remaining amount (current month + future installments)
+                const remainingAmount = loan.installments
+                    .filter(inst => {
+                        const status = getInstallmentStatus(inst.date);
+                        return status === 'current' || status === 'future';
+                    })
+                    .reduce((sum, inst) => sum + inst.amount, 0);
+                
+                // Reverse installments array for display (latest first)
+                const reversedInstallments = [...loan.installments].reverse();
+                
+                const loanCard = document.createElement('div');
+                loanCard.className = 'loan-card';
+                const installmentsId = `installments_${loan.id}`;
+                loanCard.innerHTML = `
+                    <div class="loan-header">
+                        <div class="loan-title">${loan.lenderName}</div>
+                        <div class="loan-actions">
+                            <button class="btn btn-success" onclick="openEditLoanModal(${loan.id})">✏️ ویرایش</button>
+                            <button class="btn btn-danger" onclick="deleteLoan(${loan.id})">🗑️ حذف</button>
+                        </div>
+                    </div>
+                    <div class="loan-info">
+                        <div class="info-item">
+                            <div class="info-label">تعداد اقساط</div>
+                            <div class="info-value">${loan.installments.length}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">شروع بازپرداخت</div>
+                            <div class="info-value">${cleanDate(loan.startDate)}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">جمع کل وام</div>
+                            <div class="info-value">${totalAmount.toLocaleString('fa-IR')} ریال</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">مبلغ باقیمانده وام</div>
+                            <div class="info-value">${remainingAmount.toLocaleString('fa-IR')} ریال</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <button class="btn" onclick="toggleInstallments(${loan.id})" id="toggle_btn_${loan.id}">
+                            👁️ نمایش اقساط
+                        </button>
+                    </div>
+                    <div class="installments-list hidden" id="${installmentsId}">
+                        <strong>اقساط:</strong>
+                        ${reversedInstallments.map((inst, idx) => {
+                            const originalIdx = loan.installments.length - 1 - idx;
+                            const status = getInstallmentStatus(inst.date);
+                            const statusClass = status === 'past' ? 'past' : (status === 'current' ? 'current' : 'future');
+                            return `
+                                <div class="installment-item ${statusClass}">
+                                    <span>قسط ${originalIdx + 1} - ${cleanDate(inst.date)}</span>
+                                    <span><strong>${inst.amount.toLocaleString('fa-IR')} ریال</strong></span>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+                loansList.appendChild(loanCard);
+            });
+        }
+
+        function toggleInstallments(loanId) {
+            const installmentsDiv = document.getElementById(`installments_${loanId}`);
+            const toggleBtn = document.getElementById(`toggle_btn_${loanId}`);
+            
+            if (installmentsDiv && toggleBtn) {
+                if (installmentsDiv.classList.contains('hidden')) {
+                    installmentsDiv.classList.remove('hidden');
+                    toggleBtn.textContent = '👁️‍🗨️ مخفی کردن اقساط';
+                } else {
+                    installmentsDiv.classList.add('hidden');
+                    toggleBtn.textContent = '👁️ نمایش اقساط';
+                }
+            }
+        }
+
+        function showMonthSummary() {
+            // Reload loans from localStorage to ensure we have latest data
+            loans = JSON.parse(localStorage.getItem('loans-1ab38570-ad70-4b6e-89e4-135a401b7f40') || '[]');
+            
+            let year = parseInt(document.getElementById('yearSelect').value);
+            let month = parseInt(document.getElementById('monthSelect').value);
+            
+            // If year or month is not valid, use current Persian date
+            if (!year || !month || isNaN(year) || isNaN(month)) {
+                const currentDate = getCurrentPersianDate();
+                year = currentDate.year;
+                month = currentDate.month;
+                
+                if (year && month) {
+                    // Update select values
+                    const yearSelect = document.getElementById('yearSelect');
+                    const monthSelect = document.getElementById('monthSelect');
+                    if (yearSelect) yearSelect.value = year.toString();
+                    if (monthSelect) monthSelect.value = month.toString();
+                }
+            }
+            
+            const monthName = persianMonths[month];
+
+            const monthSummary = document.getElementById('monthSummary');
+            monthSummary.classList.remove('hidden');
+
+            const monthInstallments = [];
+            
+            // Debug: check if loans exist
+            if (loans.length === 0) {
+                monthSummary.innerHTML = `
+                    <h3>اقساط ${monthName} ${year}</h3>
+                    <p>هیچ وامی ثبت نشده است. لطفاً ابتدا وامی اضافه کنید.</p>
+                `;
+                return;
+            }
+
+            loans.forEach(loan => {
+                if (!loan || !loan.installments || !Array.isArray(loan.installments)) {
+                    return;
+                }
+                
+                loan.installments.forEach((inst, idx) => {
+                    if (!inst || !inst.date) {
+                        return;
+                    }
+                    
+                    try {
+                        // Parse the date - format is YYYY/MM/DD or jYYYY/jMM/jDD
+                        // Remove 'j' prefix if present
+                        let dateStr = inst.date;
+                        if (dateStr.startsWith('j')) {
+                            dateStr = dateStr.substring(1); // Remove first 'j'
+                        }
+                        
+                        const dateParts = dateStr.split('/');
+                        if (dateParts.length !== 3) {
+                            return;
+                        }
+                        
+                        // Remove 'j' prefix from each part if present
+                        let yearStr = dateParts[0];
+                        let monthStr = dateParts[1];
+                        let dayStr = dateParts[2];
+                        
+                        if (yearStr.startsWith('j')) yearStr = yearStr.substring(1);
+                        if (monthStr.startsWith('j')) monthStr = monthStr.substring(1);
+                        if (dayStr.startsWith('j')) dayStr = dayStr.substring(1);
+                        
+                        const instYear = parseInt(yearStr);
+                        const instMonth = parseInt(monthStr);
+                        const instDay = parseInt(dayStr);
+                        
+                        // Validate parsed values
+                        if (isNaN(instYear) || isNaN(instMonth) || isNaN(instDay)) {
+                            return;
+                        }
+                        
+                        // Compare year and month
+                        if (instYear === year && instMonth === month) {
+                            monthInstallments.push({
+                                lender: loan.lenderName || 'نامشخص',
+                                amount: parseInt(inst.amount) || 0,
+                                date: inst.date,
+                                installmentNumber: idx + 1
+                            });
+                        }
+                    } catch (error) {
+                        console.error('Error parsing date:', inst.date, error);
+                    }
+                });
+            });
+
+            if (monthInstallments.length === 0) {
+                monthSummary.innerHTML = `
+                    <h3>اقساط ${monthName} ${year}</h3>
+                    <p>هیچ قسطی در این ماه ثبت نشده است.</p>
+                `;
+                return;
+            }
+
+            const totalAmount = monthInstallments.reduce((sum, inst) => sum + inst.amount, 0);
+
+            monthSummary.innerHTML = `
+                <h3>اقساط ${monthName} ${year}</h3>
+                ${monthInstallments.map(inst => `
+                    <div class="summary-item">
+                        <div>
+                            <strong>${inst.lender}</strong> - قسط ${inst.installmentNumber} (${cleanDate(inst.date)})
+                        </div>
+                        <div><strong>${inst.amount.toLocaleString('fa-IR')} ریال</strong></div>
+                    </div>
+                `).join('')}
+                <div class="total-amount">
+                    <div>جمع کل: ${totalAmount.toLocaleString('fa-IR')} ریال</div>
+                </div>
+            `;
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('loanModal');
+            if (event.target === modal) {
+                closeLoanModal();
+            }
+        }
+    </script>
+</body>
+</html>
